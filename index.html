@@ -174,33 +174,60 @@ $('arquivoInfo').textContent=f?
 'Nenhum vídeo selecionado.';
 });
 
-function gerarAula(){
-const texto=$('transcricao').value.trim();
-if(texto.length<30){
-alert('Cole uma transcrição ou anotação com pelo menos 30 caracteres.');return;
-}
-const palavras=texto.split(/\s+/).length;
-const blocos=texto.split(/(?<=[.!?])\s+/).filter(x=>x.trim());
-const box=$('aulaGerada');box.innerHTML='';
-const title=document.createElement('h3');
-title.textContent='📘 Material preparado para estudar';
-box.appendChild(title);
-const info=document.createElement('p');
-info.textContent='Material recebido: '+palavras+' palavras.';
-box.appendChild(info);
-const subt=document.createElement('h3');
-subt.textContent='Conteúdo original organizado';
-box.appendChild(subt);
-const lista=document.createElement('ol');
-blocos.slice(0,20).forEach(t=>{
-const li=document.createElement('li');li.textContent=t;
-lista.appendChild(li);
-});
-box.appendChild(lista);
-const aviso=document.createElement('div');
-aviso.className='result';
-aviso.textContent='Este é um organizador local de conteúdo, não uma análise feita por IA. Na próxima etapa conectaremos um modelo de inteligência artificial para explicar os conceitos, criar exemplos e elaborar exercícios baseados nesta aula.';
-box.appendChild(aviso);
+async function gerarAula(){
+  const texto = $('transcricao').value.trim();
+
+  if(texto.length < 30){
+    alert('Cole uma transcrição ou anotação com pelo menos 30 caracteres.');
+    return;
+  }
+
+  const box = $('aulaGerada');
+  box.innerHTML = '';
+
+  const carregando = document.createElement('p');
+  carregando.className = 'result';
+  carregando.textContent = '🧠 O Poker Professor está analisando sua aula...';
+  box.appendChild(carregando);
+
+  try {
+    const resposta = await fetch(
+      'https://hello-world-tight-flower-d641.jambson91.workers.dev/',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          pergunta: 'Analise este material de poker e transforme-o em uma aula didática, com conceitos, exemplos práticos de MTT e 3 perguntas de fixação:\n\n' + texto
+        })
+      }
+    );
+
+    const dados = await resposta.json();
+
+    if(!resposta.ok){
+      throw new Error(dados.detalhes || dados.error || 'Erro na comunicação com a IA.');
+    }
+
+    box.innerHTML = '';
+
+    const titulo = document.createElement('h3');
+    titulo.textContent = '🎓 Aula criada pelo Poker Professor AI';
+    box.appendChild(titulo);
+
+    const resultado = document.createElement('div');
+    resultado.className = 'result';
+    resultado.textContent = dados.resposta || 'A IA não retornou conteúdo.';
+    box.appendChild(resultado);
+
+  } catch(erro) {
+    box.innerHTML = '';
+    const aviso = document.createElement('div');
+    aviso.className = 'result';
+    aviso.textContent = 'Não foi possível gerar a aula: ' + erro.message;
+    box.appendChild(aviso);
+  }
 }
 
 const questoes=[
