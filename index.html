@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poker Professor AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:#f4f5fa;font-family:Arial,sans-serif}
+header{background:#141c30;padding:23px 18px;border-bottom:1px solid #29334b}
+header h1{margin:0;color:#65d6a0;font-size:25px}
+header p{color:#aab4c8;margin-bottom:0}
+main{padding:18px;max-width:650px;margin:auto}
+.card{background:#151e32;border:1px solid #293650;border-radius:15px;padding:17px;margin-bottom:16px}
+h2{font-size:19px;margin-top:0}
+p{line-height:1.5}
+small,.muted{color:#aab4c8}
+button{background:#20a875;color:white;border:0;border-radius:10px;padding:13px;font-size:15px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+input{width:100%;padding:13px;border-radius:9px;background:#0b1020;color:white;border:1px solid #46536e;margin:9px 0}
+.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:17px}
+.nav button{background:#25314a;font-size:13px;padding:12px 5px}
+.nav button.active{background:#20a875}
+.option{display:block;width:100%;text-align:left;margin:9px 0;background:#27334c}
+.option.selected{outline:2px solid #65d6a0}
+#feedback{margin-top:14px;line-height:1.6}
+.green{color:#65d6a0}
+footer{text-align:center;color:#77839c;padding:20px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>♠ Poker Professor AI</h1>
+<p>Seu treinador particular de poker MTT</p>
+</header>
+<main>
+<div class="nav">
+<button class="active" onclick="showTab('home',this)">Início</button>
+<button onclick="showTab('aulas',this)">Videoaulas</button>
+<button onclick="showTab('treino',this)">Exercícios</button>
+</div>
+
+<section id="home">
+<div class="card">
+<h2>Bem-vindo ao treinamento!</h2>
+<p>Aprenda poker, desenvolva seu raciocínio estratégico e melhore suas decisões nas mesas.</p>
+<p class="green">Modalidade: MTT</p>
+<p class="green">Nível: Intermediário</p>
+</div>
+<div class="card">
+<h2>📚 Seu plano de estudos</h2>
+<p>01. Pré-flop e ranges</p>
+<p>02. Flop, turn e river</p>
+<p>03. ICM e bolha</p>
+<p>04. Push/Fold</p>
+<p>05. Estratégia de mesa final</p>
+</div>
+<div class="card">
+<h2>🎯 Sua missão</h2>
+<p>Estudar uma estratégia, responder aos exercícios e entender o motivo de cada decisão.</p>
+<button onclick="showTab('treino',document.querySelectorAll('.nav button')[2])">Começar exercício</button>
+</div>
+</section>
+
+<section id="aulas" hidden>
+<div class="card">
+<h2>🎬 Biblioteca de videoaulas</h2>
+<p>Insira o link da sua aula do YouTube para organizar seu material.</p>
+<input id="videoUrl" type="url" placeholder="Cole o link da videoaula">
+<button onclick="addVideo()">Adicionar aula</button>
+<p class="muted">Nesta primeira versão, os links são organizados. A transcrição e análise automática por IA serão integradas na próxima etapa.</p>
+</div>
+<div class="card">
+<h2>Minhas aulas</h2>
+<div id="videoList">Nenhuma aula adicionada.</div>
+</div>
+</section>
+
+<section id="treino" hidden>
+<div class="card">
+<h2>🧠 Desafio MTT</h2>
+<p class="muted">Situação de torneio | Pré-flop</p>
+<p>Você está no botão (BTN), com 20 BB. Todos os jogadores antes de você deram fold.</p>
+<p>Sua mão é <strong class="green">A♠ 8♠</strong>.</p>
+<p><strong>Qual é a decisão mais adequada em uma estratégia padrão?</strong></p>
+<div id="options">
+<button class="option" onclick="answer(0)">A) Fold</button>
+<button class="option" onclick="answer(1)">B) Open raise</button>
+<button class="option" onclick="answer(2)">C) All-in direto</button>
+</div>
+<div id="feedback"></div>
+<button id="next" hidden onclick="newQuestion()">Próximo exercício</button>
+</div>
+</section>
+</main>
+<footer>Poker Professor AI • Versão 0.1 • Projeto de estudos</footer>
+
+<script>
+function showTab(id,btn){
+document.querySelectorAll('main section').forEach(s=>s.hidden=true);
+document.getElementById(id).hidden=false;
+document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+}
+
+function addVideo(){
+const input=document.getElementById('videoUrl');
+const url=input.value.trim();
+if(!url){alert('Insira o link da aula.');return;}
+if(!/^https?:\/\//i.test(url)){alert('Insira um link válido.');return;}
+const list=document.getElementById('videoList');
+if(list.innerText==='Nenhuma aula adicionada.')list.innerHTML='';
+const item=document.createElement('p');
+const link=document.createElement('a');
+link.href=url;
+link.target='_blank';
+link.rel='noopener noreferrer';
+link.textContent=url;
+link.style.color='#65d6a0';
+item.appendChild(link);
+list.appendChild(item);
+input.value='';
+}
+
+function answer(choice){
+const feedback=document.getElementById('feedback');
+const buttons=document.querySelectorAll('.option');
+buttons.forEach(b=>b.disabled=true);
+buttons[choice].classList.add('selected');
+
+if(choice===1){
+feedback.innerHTML='<span class="green">✓ Boa decisão!</span><br>O open raise é a linha padrão nessa situação. O botão é uma posição lucrativa para abrir, pois você tem apenas os blinds e antes atrás de você. A♠ 8♠ é uma mão que normalmente entra no range de abertura. O tamanho do raise e a frequência dependem da estrutura do torneio.';
+}else{
+feedback.innerHTML='<strong>Vamos corrigir!</strong><br>A linha padrão é o open raise. Com todos os jogadores anteriores desistindo, você tem uma oportunidade de tentar ganhar os blinds e antes. Um all-in direto geralmente desperdiça valor com essa mão e esse stack.';
+}
+document.getElementById('next').hidden=false;
+}
+
+function newQuestion(){
+document.getElementById('feedback').innerHTML='';
+document.querySelectorAll('.option').forEach(b=>{
+b.disabled=false;
+b.classList.remove('selected');
+});
+document.getElementById('next').hidden=true;
+alert('Novos exercícios MTT serão adicionados na próxima atualização.');
+}
+</script>
+</body>
+</html>
