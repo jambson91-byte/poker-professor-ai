@@ -3,149 +3,283 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Poker Professor AI</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>Poker Professor AI 2.0</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0b1020;color:#f4f5fa;font-family:Arial,sans-serif}
-header{background:#141c30;padding:23px 18px;border-bottom:1px solid #29334b}
-header h1{margin:0;color:#65d6a0;font-size:25px}
-header p{color:#aab4c8;margin-bottom:0}
-main{padding:18px;max-width:650px;margin:auto}
-.card{background:#151e32;border:1px solid #293650;border-radius:15px;padding:17px;margin-bottom:16px}
+header{background:#141c30;padding:23px 18px;border-bottom:1px solid #293650}
+header h1{color:#65d6a0;margin:0;font-size:24px}
+header p{color:#aab4c8}
+main{max-width:700px;margin:auto;padding:16px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:17px}
+button{border:0;border-radius:10px;padding:13px;background:#20a875;color:white;font-weight:bold;font-size:14px;cursor:pointer}
+nav button{background:#25314a;padding:13px 5px}
+nav button.active{background:#20a875}
+.card{background:#151e32;border:1px solid #293650;border-radius:15px;padding:17px;margin-bottom:15px}
 h2{font-size:19px;margin-top:0}
+h3{font-size:16px}
 p{line-height:1.5}
 small,.muted{color:#aab4c8}
-button{background:#20a875;color:white;border:0;border-radius:10px;padding:13px;font-size:15px;font-weight:bold;cursor:pointer}
+input,textarea{width:100%;background:#0b1020;color:white;border:1px solid #46536e;border-radius:9px;padding:13px;margin:8px 0;font-size:15px}
+textarea{min-height:120px;resize:vertical}
+button.secondary{background:#34415b}
+button.danger{background:#743b48}
 button:disabled{opacity:.5}
-input{width:100%;padding:13px;border-radius:9px;background:#0b1020;color:white;border:1px solid #46536e;margin:9px 0}
-.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:17px}
-.nav button{background:#25314a;font-size:13px;padding:12px 5px}
-.nav button.active{background:#20a875}
-.option{display:block;width:100%;text-align:left;margin:9px 0;background:#27334c}
-.option.selected{outline:2px solid #65d6a0}
-#feedback{margin-top:14px;line-height:1.6}
+.option{display:block;width:100%;text-align:left;margin:9px 0;background:#293650}
+.option:disabled{opacity:1}
 .green{color:#65d6a0}
-footer{text-align:center;color:#77839c;padding:20px;font-size:12px}
+.result{background:#0b1020;border-radius:10px;padding:13px;margin-top:12px;white-space:pre-wrap;line-height:1.6}
+.tag{display:inline-block;background:#253e3b;color:#65d6a0;padding:6px 10px;border-radius:20px;font-size:12px}
+.item{padding:12px 0;border-bottom:1px solid #293650;overflow-wrap:anywhere}
+.item a{color:#65d6a0}
+footer{text-align:center;color:#77839c;padding:22px;font-size:12px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <header>
 <h1>♠ Poker Professor AI</h1>
 <p>Seu treinador particular de poker MTT</p>
+<span class="tag">Versão 2.0 • Português</span>
 </header>
-<main>
-<div class="nav">
-<button class="active" onclick="showTab('home',this)">Início</button>
-<button onclick="showTab('aulas',this)">Videoaulas</button>
-<button onclick="showTab('treino',this)">Exercícios</button>
-</div>
 
-<section id="home">
+<main>
+<nav>
+<button class="active" onclick="tab('inicio',this)">Início</button>
+<button onclick="tab('aulas',this)">Aulas</button>
+<button onclick="tab('treino',this)">Treino</button>
+</nav>
+
+<section id="inicio">
 <div class="card">
-<h2>Bem-vindo ao treinamento!</h2>
-<p>Aprenda poker, desenvolva seu raciocínio estratégico e melhore suas decisões nas mesas.</p>
+<h2>Bem-vindo ao seu centro de estudos!</h2>
+<p>Transforme materiais de poker em conhecimento, pratique decisões e acompanhe sua evolução.</p>
 <p class="green">Modalidade: MTT</p>
 <p class="green">Nível: Intermediário</p>
 </div>
 <div class="card">
-<h2>📚 Seu plano de estudos</h2>
-<p>01. Pré-flop e ranges</p>
-<p>02. Flop, turn e river</p>
+<h2>📚 Seu programa de estudos</h2>
+<p>01. Ranges e pré-flop</p>
+<p>02. C-bet e jogo pós-flop</p>
 <p>03. ICM e bolha</p>
 <p>04. Push/Fold</p>
-<p>05. Estratégia de mesa final</p>
+<p>05. Exploração de adversários</p>
+<p>06. Estratégia de mesa final</p>
 </div>
 <div class="card">
-<h2>🎯 Sua missão</h2>
-<p>Estudar uma estratégia, responder aos exercícios e entender o motivo de cada decisão.</p>
-<button onclick="showTab('treino',document.querySelectorAll('.nav button')[2])">Começar exercício</button>
+<h2>📊 Seu desempenho</h2>
+<p>Exercícios respondidos: <strong id="total">0</strong></p>
+<p>Acertos: <strong id="acertos" class="green">0</strong></p>
+<p>Precisão: <strong id="precisao">0%</strong></p>
+</div>
+<div class="card">
+<h2>🎯 Próxima missão</h2>
+<p>Estude um assunto e depois teste seu conhecimento.</p>
+<button onclick="tab('aulas',document.querySelectorAll('nav button')[1])">Estudar uma aula</button>
 </div>
 </section>
 
 <section id="aulas" hidden>
 <div class="card">
-<h2>🎬 Biblioteca de videoaulas</h2>
-<p>Insira o link da sua aula do YouTube para organizar seu material.</p>
-<input id="videoUrl" type="url" placeholder="Cole o link da videoaula">
-<button onclick="addVideo()">Adicionar aula</button>
-<p class="muted">Nesta primeira versão, os links são organizados. A transcrição e análise automática por IA serão integradas na próxima etapa.</p>
+<h2>🎬 1. Videoaulas do YouTube</h2>
+<p>Cole o endereço da sua videoaula.</p>
+<input id="youtube" type="url" placeholder="https://youtube.com/...">
+<button onclick="addVideo()">Adicionar videoaula</button>
+<div id="videos"></div>
 </div>
+
 <div class="card">
-<h2>Minhas aulas</h2>
-<div id="videoList">Nenhuma aula adicionada.</div>
+<h2>📱 2. Vídeos do iPhone</h2>
+<p>Selecione um vídeo salvo no seu celular.</p>
+<input id="arquivo" type="file" accept="video/*">
+<p id="arquivoInfo" class="muted">Nenhum vídeo selecionado.</p>
+<p class="muted">A seleção permite identificar seu material. O navegador não transcreve nem envia o vídeo automaticamente nesta versão.</p>
+</div>
+
+<div class="card">
+<h2>📖 3. Transcrição ou material do curso</h2>
+<p>Cole aqui o texto de uma aula, legenda ou anotação.</p>
+<textarea id="transcricao" placeholder="Cole a transcrição da aula, conceitos, exemplos de mãos ou anotações do professor..."></textarea>
+<button onclick="gerarAula()">Preparar minha aula</button>
+<div id="aulaGerada"></div>
 </div>
 </section>
 
 <section id="treino" hidden>
 <div class="card">
-<h2>🧠 Desafio MTT</h2>
-<p class="muted">Situação de torneio | Pré-flop</p>
-<p>Você está no botão (BTN), com 20 BB. Todos os jogadores antes de você deram fold.</p>
-<p>Sua mão é <strong class="green">A♠ 8♠</strong>.</p>
-<p><strong>Qual é a decisão mais adequada em uma estratégia padrão?</strong></p>
-<div id="options">
-<button class="option" onclick="answer(0)">A) Fold</button>
-<button class="option" onclick="answer(1)">B) Open raise</button>
-<button class="option" onclick="answer(2)">C) All-in direto</button>
+<h2>🧠 Academia MTT</h2>
+<p class="muted">Treinamento de decisões estratégicas.</p>
+<h3 id="pergunta"></h3>
+<div id="opcoes"></div>
+<div id="correcao"></div>
+<button id="proxima" hidden onclick="proximaQuestao()">Próxima questão</button>
 </div>
-<div id="feedback"></div>
-<button id="next" hidden onclick="newQuestion()">Próximo exercício</button>
+<div class="card">
+<h2>📈 Seu histórico</h2>
+<p id="historico">Você ainda não respondeu exercícios.</p>
+<button class="secondary" onclick="limparHistorico()">Zerar histórico</button>
 </div>
 </section>
 </main>
-<footer>Poker Professor AI • Versão 0.1 • Projeto de estudos</footer>
+
+<footer>Poker Professor AI • Academia de poker</footer>
 
 <script>
-function showTab(id,btn){
+const $=id=>document.getElementById(id);
+
+function tab(id,btn){
 document.querySelectorAll('main section').forEach(s=>s.hidden=true);
-document.getElementById(id).hidden=false;
-document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+$(id).hidden=false;
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
 btn.classList.add('active');
 }
 
-function addVideo(){
-const input=document.getElementById('videoUrl');
-const url=input.value.trim();
-if(!url){alert('Insira o link da aula.');return;}
-if(!/^https?:\/\//i.test(url)){alert('Insira um link válido.');return;}
-const list=document.getElementById('videoList');
-if(list.innerText==='Nenhuma aula adicionada.')list.innerHTML='';
-const item=document.createElement('p');
-const link=document.createElement('a');
-link.href=url;
-link.target='_blank';
-link.rel='noopener noreferrer';
-link.textContent=url;
-link.style.color='#65d6a0';
-item.appendChild(link);
-list.appendChild(item);
-input.value='';
+function storage(key,def){
+try{return JSON.parse(localStorage.getItem(key))||def}
+catch(e){return def}
+}
+function save(key,value){
+try{localStorage.setItem(key,JSON.stringify(value))}
+catch(e){alert('Não foi possível salvar os dados neste navegador.')}
 }
 
-function answer(choice){
-const feedback=document.getElementById('feedback');
-const buttons=document.querySelectorAll('.option');
-buttons.forEach(b=>b.disabled=true);
-buttons[choice].classList.add('selected');
-
-if(choice===1){
-feedback.innerHTML='<span class="green">✓ Boa decisão!</span><br>O open raise é a linha padrão nessa situação. O botão é uma posição lucrativa para abrir, pois você tem apenas os blinds e antes atrás de você. A♠ 8♠ é uma mão que normalmente entra no range de abertura. O tamanho do raise e a frequência dependem da estrutura do torneio.';
-}else{
-feedback.innerHTML='<strong>Vamos corrigir!</strong><br>A linha padrão é o open raise. Com todos os jogadores anteriores desistindo, você tem uma oportunidade de tentar ganhar os blinds e antes. Um all-in direto geralmente desperdiça valor com essa mão e esse stack.';
-}
-document.getElementById('next').hidden=false;
-}
-
-function newQuestion(){
-document.getElementById('feedback').innerHTML='';
-document.querySelectorAll('.option').forEach(b=>{
-b.disabled=false;
-b.classList.remove('selected');
+let videos=storage('ppai_videos',[]);
+function renderVideos(){
+const box=$('videos');box.innerHTML='';
+videos.forEach((v,i)=>{
+const div=document.createElement('div');
+div.className='item';
+const a=document.createElement('a');
+a.href=v;a.target='_blank';a.rel='noopener noreferrer';
+a.textContent='Videoaula '+(i+1)+' • '+v;
+div.appendChild(a);
+box.appendChild(div);
 });
-document.getElementById('next').hidden=true;
-alert('Novos exercícios MTT serão adicionados na próxima atualização.');
 }
+function addVideo(){
+const url=$('youtube').value.trim();
+if(!/^https?:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(url)){
+alert('Insira um link válido do YouTube.');return;
+}
+videos.push(url);save('ppai_videos',videos);
+$('youtube').value='';renderVideos();
+}
+
+$('arquivo').addEventListener('change',e=>{
+const f=e.target.files[0];
+$('arquivoInfo').textContent=f?
+'Selecionado: '+f.name+' ('+(f.size/1024/1024).toFixed(1)+' MB).':
+'Nenhum vídeo selecionado.';
+});
+
+function gerarAula(){
+const texto=$('transcricao').value.trim();
+if(texto.length<30){
+alert('Cole uma transcrição ou anotação com pelo menos 30 caracteres.');return;
+}
+const palavras=texto.split(/\s+/).length;
+const blocos=texto.split(/(?<=[.!?])\s+/).filter(x=>x.trim());
+const box=$('aulaGerada');box.innerHTML='';
+const title=document.createElement('h3');
+title.textContent='📘 Material preparado para estudar';
+box.appendChild(title);
+const info=document.createElement('p');
+info.textContent='Material recebido: '+palavras+' palavras.';
+box.appendChild(info);
+const subt=document.createElement('h3');
+subt.textContent='Conteúdo original organizado';
+box.appendChild(subt);
+const lista=document.createElement('ol');
+blocos.slice(0,20).forEach(t=>{
+const li=document.createElement('li');li.textContent=t;
+lista.appendChild(li);
+});
+box.appendChild(lista);
+const aviso=document.createElement('div');
+aviso.className='result';
+aviso.textContent='Este é um organizador local de conteúdo, não uma análise feita por IA. Na próxima etapa conectaremos um modelo de inteligência artificial para explicar os conceitos, criar exemplos e elaborar exercícios baseados nesta aula.';
+box.appendChild(aviso);
+}
+
+const questoes=[
+{
+p:'Você está no BTN com 20 BB. Todos deram fold até você. Sua mão é A♠ 8♠. Qual é a linha padrão?',
+o:['Fold','Open raise','All-in direto'],
+c:1,
+e:'O open raise costuma ser a linha padrão. O BTN tem vantagem posicional e pode tentar ganhar os blinds e antes. A frequência e o tamanho dependem da estrutura, dos antes e dos adversários.'
+},
+{
+p:'Você está próximo da bolha. Tem 12 BB e recebe uma mão marginal no UTG. O que deve considerar?',
+o:['Somente a força absoluta da mão','Stacks dos adversários, premiação e pressão do ICM','Sempre ir all-in'],
+c:1,
+e:'O ICM altera o valor dos riscos. A decisão depende da sua posição, dos stacks, dos saltos de premiação e dos jogadores que podem ser eliminados.'
+},
+{
+p:'Você tem 8 BB no BTN e todos desistiram até você. Qual conceito é essencial?',
+o:['Push/Fold e ranges de shove','Jogar somente mãos premium','Fazer sempre min-raise'],
+c:0,
+e:'Com stack curto, os ranges de push/fold ganham importância. A decisão depende das posições, dos blinds, dos antes e da dinâmica do torneio.'
+}
+];
+
+let indice=0;
+let total=storage('ppai_total',0);
+let acertos=storage('ppai_acertos',0);
+let respondida=false;
+
+function atualizar(){
+$('total').textContent=total;
+$('acertos').textContent=acertos;
+$('precisao').textContent=total?Math.round(acertos/total*100)+'%':'0%';
+$('historico').textContent=total?
+'Você respondeu '+total+' exercícios e acertou '+acertos+'.':
+'Você ainda não respondeu exercícios.';
+}
+function mostrarQuestao(){
+const q=questoes[indice];
+$('pergunta').textContent=q.p;
+$('opcoes').innerHTML='';
+$('correcao').textContent='';
+$('proxima').hidden=true;
+respondida=false;
+q.o.forEach((op,i)=>{
+const b=document.createElement('button');
+b.className='option';b.textContent=op;
+b.onclick=()=>responder(i);
+$('opcoes').appendChild(b);
+});
+}
+function responder(i){
+if(respondida)return;
+respondida=true;
+const q=questoes[indice];
+total++;
+const certo=i===q.c;
+if(certo)acertos++;
+save('ppai_total',total);save('ppai_acertos',acertos);
+$('opcoes').querySelectorAll('button').forEach(b=>b.disabled=true);
+$('correcao').className='result';
+$('correcao').textContent=(certo?'✓ Resposta correta!':'Resposta diferente da linha padrão.')+'\n\nExplicação: '+q.e;
+$('proxima').hidden=false;
+atualizar();
+}
+function proximaQuestao(){
+indice=(indice+1)%questoes.length;
+mostrarQuestao();
+}
+function limparHistorico(){
+if(confirm('Deseja zerar seu histórico de exercícios?')){
+total=0;acertos=0;
+save('ppai_total',0);save('ppai_acertos',0);
+atualizar();
+}
+}
+renderVideos();
+atualizar();
+mostrarQuestao();
 </script>
 </body>
 </html>
+
